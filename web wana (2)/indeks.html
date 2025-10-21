@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pusat Informasi TB Paru dengan AI Chatbot</title>
+
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- DOMPurify -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/2.4.1/purify.min.js"></script>
+
+  <style>
+    :root {
+      --bg-light: #f8fafc;
+      --bg-dark: #0f172a;
+      --text-light: #1e293b;
+      --text-dark: #f1f5f9;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --accent: #38bdf8;
+      --card-bg: #ffffff;
+      --card-bg-dark: #1e293b;
+      --shadow: 0 10px 25px rgba(14, 165, 233, 0.2);
+      --shadow-dark: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-light);
+      transition: background-color 0.4s, color 0.4s;
+      line-height: 1.6;
+    }
+
+    body.dark-mode {
+      background-color: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    header {
+      background: linear-gradient(135deg, #0c4a6e, #0ea5e9);
+      color: white;
+      padding: 30px 0;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 200px;
+      height: 200px;
+      background: url('https://cdn-icons-png.flaticon.com/512/3003/3003323.png') no-repeat center;
+      opacity: 0.1;
+      background-size: contain;
+    }
+
+    nav {
+      background: var(--primary-dark);
+      padding: 12px 0;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    nav a {
+      color: white;
+      margin: 0 10px;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 25px auto;
+      padding: 0 20px;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 25px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      transform-style: preserve-3d;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      margin-top: 20px;
+    }
+
+    body.dark-mode .tab-content {
+      background: var(--card-bg-dark);
+      box-shadow: var(--shadow-dark);
+    }
+
+    .tab-content.active {
+      display: block;
+      transform: translateZ(20px);
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .btn {
+      background: linear-gradient(to right, var(--accent), var(--primary));
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      cursor: pointer;
+      margin: 10px 5px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn:hover {
+      transform: translateY(-4px) translateZ(10px);
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.5);
+    }
+
+    .section-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 15px;
+      display: block;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 30px 10px;
+    }
+
+    .hero img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 16px;
+      margin: 20px 0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transition: transform 0.4s;
+    }
+
+    .hero img:hover {
+      transform: scale(1.02);
+    }
+
+    #chatbox {
+      height: 320px;
+      overflow-y: auto;
+      padding: 15px;
+      margin-bottom: 15px;
+      background: var(--bg-light);
+      border-radius: 16px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    body.dark-mode #chatbox {
+      background: #1a2233;
+    }
+
+    .message-bubble {
+      max-width: 80%;
+      padding: 12px 16px;
+      margin: 10px 0;
+      border-radius: 18px;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .user-msg {
+      text-align: right;
+      margin-left: auto;
+      background: #dbeafe;
+      border-bottom-right-radius: 4px;
+    }
+
+    .ai-msg {
+      text-align: left;
+      background: #f0f9ff;
+      border-bottom-left-radius: 4px;
+      color: var(--primary-dark);
+    }
+
+    body.dark-mode .ai-msg {
+      background: #1e293b;
+      color: #bae6fd;
+    }
+
+    .ai-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    input,
+    button {
+      padding: 12px;
+      margin: 5px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 15px;
+    }
+
+    input {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+    }
+
+    body.dark-mode input {
+      background: #1e293b;
+      color: white;
+      border-color: #334155;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      background: linear-gradient(135deg, #0c4a6e, #0284c7);
+      color: white;
+      margin-top: 50px;
+      border-top-left-radius: 30px;
+      border-top-right-radius: 30px;
+    }
+
+    footer h3 {
+      margin: 8px 0;
+      font-size: 16px;
+    }
+
+    #toggleDarkMode {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 100;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    #typing {
+      display: none;
+      padding: 10px;
+      color: var(--primary);
+      font-style: italic;
+      text-align: left;
+    }
+
+    .typing-dots::after {
+      content: '.';
+      animation: dots 1.5s infinite;
+    }
+
+    @keyframes dots {
+
+      0%,
+      20% {
+        content: '.';
+      }
+
+      40% {
+        content: '..';
+      }
+
+      60%,
+      100% {
+        content: '...';
+      }
+    }
+
+    .risk-high {
+      background: url('https://cdn-icons-png.flaticon.com/512/1828/1828795.png') no-repeat left center / 24px 24px;
+      padding-left: 30px;
+    }
+
+    .risk-medium {
+      background: url('https://cdn-icons-png.flaticon.com/512/1828/1828810.png') no-repeat left center / 24px 24px;
+      padding-left: 30px;
+    }
+
+    .risk-low {
+      background: url('https://cdn-icons-png.flaticon.com/512/1828/1828803.png') no-repeat left center / 24px 24px;
+      padding-left: 30px;
+    }
+
+    @media (max-width: 768px) {
+      nav a {
+        display: block;
+        margin: 6px 0;
+      }
+
+      .container {
+        padding: 0 15px;
+      }
+
+      .message-bubble {
+        max-width: 90%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <button id="toggleDarkMode" onclick="toggleMode()">🌙</button>
+
+  <header>
+    <h1>🏥 Pusat Informasi TB Paru</h1>
+    <p>Edukasi, Pencegahan & Konsultasi AI<br><small>Web ini dibuat oleh Kelompok 6 STR Reg 2 SIK</small></p>
+  </header>
+
+  <nav>
+    <a href="#" onclick="openTab('home')">Beranda</a>
+    <a href="#" onclick="openTab('about')">Tentang TBC</a>
+    <a href="#" onclick="openTab('prevention')">Pencegahan</a>
+    <a href="#" onclick="openTab('diagnosis')">Diagnosis</a>
+    <a href="#" onclick="openTab('chatbot')">AI Chatbot</a>
+    <a href="#" onclick="openTab('kuis')">Kuis Gejala</a>
+  </nav>
+
+  <div class="container">
+    <!-- Tab Beranda -->
+    <div id="home" class="tab-content active">
+      <div class="hero">
+        <h2>Selamat Datang di Pusat Informasi TB Paru</h2>
+        <p class="lead">Website edukasi kesehatan untuk memahami, mencegah, dan mengatasi Tuberkulosis.</p>
+
+        <br>
+        <button class="btn" onclick="openTab('about')">Pelajari Lebih Lanjut</button>
+        <button class="btn" onclick="openTab('chatbot')">Tanya AI Asisten</button>
+      </div>
+    </div>
+
+    <!-- Tab Tentang TBC -->
+    <div id="about" class="tab-content">
+
+      <h2>Apa Itu Tuberkulosis (TBC)?</h2>
+      <p>Tuberkulosis (TBC) adalah penyakit infeksi menular yang disebabkan oleh bakteri <em>Mycobacterium
+          tuberculosis</em>. Bakteri ini terutama menyerang paru-paru, tetapi bisa juga menyebar ke organ
+        lain.</p>
+      <h4>Penyebaran</h4>
+      <p>Menyebar melalui udara saat penderita batuk, bersin, atau berbicara.</p>
+      <h4>Fakta Penting</h4>
+      <ul>
+        <li>Bisa disembuhkan dengan pengobatan lengkap.</li>
+        <li>Putus obat bisa menyebabkan TBC resisten (MDR).</li>
+        <li>Orang dengan HIV lebih rentan.</li>
+      </ul>
+      <button class="btn" onclick="openTab('diagnosis')">Gejala & Diagnosis</button>
+    </div>
+
+    <!-- Tab Pencegahan -->
+    <div id="prevention" class="tab-content">
+      <img src="https://cdn-icons-png.flaticon.com/512/3003/3003323.png" alt="Ikon Pencegahan" class="section-icon">
+      <h2>Cara Mencegah TBC</h2>
+      <ol>
+        <li><strong>Vaksin BCG:</strong> Untuk bayi.</li>
+        <li><strong>Gunakan masker:</strong> Jika batuk atau berada di tempat ramai.</li>
+        <li><strong>Ventilasi ruangan:</strong> Pastikan udara segar mengalir.</li>
+        <li><strong>Hindari kontak erat:</strong> Dengan penderita TBC aktif.</li>
+        <li><strong>Imunitas kuat:</strong> Makan sehat, tidur cukup, olahraga.</li>
+      </ol>
+      <button class="btn" onclick="openTab('chatbot')">Tanya AI</button>
+    </div>
+
+    <!-- Tab Diagnosis -->
+    <div id="diagnosis" class="tab-content">
+      <img src="https://cdn-icons-png.flaticon.com/512/2910/2910041.png" alt="Ikon Diagnosis Medis"
+        class="section-icon">
+      <h2>Gejala dan Diagnosis TBC</h2>
+      <h4>Gejala Utama</h4>
+      <ul>
+        <li>Batuk >2 minggu (bisa berdarah)</li>
+        <li>Demam ringan di malam hari</li>
+        <li>Keringat dingin saat tidur</li>
+        <li>Penurunan berat badan</li>
+        <li>Lemah dan sesak napas</li>
+      </ul>
+      <h4>Diagnosis</h4>
+      <ol>
+        <li>Tes Dahak</li>
+        <li>Rontgen Dada</li>
+        <li>Tes Darah (TB Gold)</li>
+        <li>Uji Mantoux</li>
+      </ol>
+      <button class="btn" onclick="openTab('chatbot')">Cek Gejala dengan AI</button>
+    </div>
+
+    <!-- Tab Chatbot AI -->
+    <div id="chatbot" class="tab-content">
+      <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" alt="Ikon Robot AI" class="section-icon">
+      <h2>💬 AI Chatbot Kesehatan TBC</h2>
+      <p>Tanyakan apapun tentang TBC. AI akan membantu Anda.</p>
+      <div id="chatbox"></div>
+      <div id="typing" class="typing-dots">AI sedang mengetik</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input type="text" id="userInput" placeholder="Ketik pertanyaan Anda..."
+          onkeydown="if(event.key==='Enter') sendChat();">
+        <button class="btn" onclick="sendChat()">Kirim</button>
+      </div>
+    </div>
+
+    <!-- Tab Kuis Gejala -->
+    <div id="kuis" class="tab-content">
+      <img src="https://cdn-icons-png.flaticon.com/512/2966/2966398.png" alt="Ikon Kuis" class="section-icon">
+      <h2>📝 Kuis: Apakah Saya Berisiko TBC?</h2>
+      <p>Jawab pertanyaan berikut untuk mengetahui risiko awal Anda terkena TBC.</p>
+      <form id="kuisForm">
+        <label><input type="checkbox" name="gejala"> Batuk lebih dari 2 minggu</label><br>
+        <label><input type="checkbox" name="gejala"> Demam ringan, terutama malam hari</label><br>
+        <label><input type="checkbox" name="gejala"> Keringat dingin saat tidur</label><br>
+        <label><input type="checkbox" name="gejala"> Penurunan berat badan tanpa sebab jelas</label><br>
+        <label><input type="checkbox" name="gejala"> Batuk berdarah</label><br>
+        <label><input type="checkbox" name="gejala"> Lemas dan sesak napas</label><br>
+        <label><input type="checkbox" name="kontak"> Pernah kontak erat dengan penderita TBC</label><br>
+        <label><input type="checkbox" name="hiv"> Memiliki HIV/AIDS</label><br><br>
+        <button type="button" class="btn" onclick="hitungSkor()">Cek Risiko Saya</button>
+      </form>
+
+      <div id="hasilKuis" style="margin-top: 25px; display: none;">
+        <h4>Hasil Kuis:</h4>
+        <p id="hasilTeks"></p>
+        <button class="btn" onclick="downloadHasil()">Download Hasil (PDF)</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Pusat Informasi TBC. Edukasi Kesehatan Gratis.</p>
+    <h3>Dosen Pengampu: Yuniastini, SKM., M.Kes.</h3>
+    <h3>Anggota Kelompok:</h3>
+    <p>Nusa Dama Niwana (2414301117)</p>
+    <p>Latifa Sugesti Zavira (2414301105)</p>
+    <p>Cindo Maharani (2414301110)</p>
+    <p>Putri Herlina (2414301119)</p>
+    <p>Wayan Septi Widiani (2414301131)</p>
+  </footer>
+
+  <script>
+    // === Fungsi Umum ===
+    function openTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+    }
+
+    // === Kuis TBC ===
+    function hitungSkor() {
+      const gejala = document.querySelectorAll('input[name="gejala"]:checked').length;
+      const kontak = document.querySelector('input[name="kontak"]:checked') ? 1 : 0;
+      const hiv = document.querySelector('input[name="hiv"]:checked') ? 2 : 0;
+      const skor = gejala + kontak + hiv;
+
+      let hasil = "";
+      let resultClass = "";
+      if (skor >= 4) {
+        hasil = "Risiko TINGGI. Anda memiliki beberapa gejala dan faktor risiko TBC. Segera periksa ke fasilitas kesehatan untuk diagnosis.";
+        resultClass = "risk-high";
+      } else if (skor >= 3) {
+        hasil = "Risiko SEDANG. Anda memiliki gejala awal TBC. Pertimbangkan untuk konsultasi dokter.";
+        resultClass = "risk-medium";
+      } else {
+        hasil = "Risiko RENDAH. Anda tidak menunjukkan gejala utama TBC. Tetap jaga kesehatan!";
+        resultClass = "risk-low";
+      }
+
+      const hasilEl = document.getElementById("hasilTeks");
+      hasilEl.textContent = hasil;
+      hasilEl.className = resultClass;
+      document.getElementById("hasilKuis").style.display = "block";
+    }
+
+    // === PDF ===
+    function downloadHasil() {
+      const {jsPDF} = window.jspdf;
+      const doc = new jsPDF();
+      const hasil = document.getElementById("hasilTeks").textContent;
+      doc.setFontSize(16);
+      doc.text("Hasil Kuis Risiko TBC", 14, 20);
+      doc.setFontSize(12);
+      doc.text("Hasil: " + hasil, 14, 35);
+      doc.text("Tanggal: " + new Date().toLocaleDateString('id-ID'), 14, 50);
+      doc.text("Website: Pusat Informasi TBC", 14, 65);
+      doc.save("hasil-kuis-tbc.pdf");
+    }
+
+    // === Mode Gelap ===
+    function toggleMode() {
+      document.body.classList.toggle("dark-mode");
+      const btn = document.getElementById("toggleDarkMode");
+      const isDark = document.body.classList.contains("dark-mode");
+      localStorage.setItem("darkMode", isDark ? "enabled" : "disabled");
+      btn.textContent = isDark ? "☀️" : "🌙";
+    }
+
+    // === Chatbot ===
+    const knowledgeBase = [
+      {pattern: /gejala|ciri|tanda/i, response: "Gejala TBC: batuk >2 minggu, demam, keringat malam, penurunan berat badan, batuk darah."},
+      {pattern: /penyebab|apa itu tbc|definisi/i, response: "TBC disebabkan oleh bakteri Mycobacterium tuberculosis, menular lewat udara saat batuk atau bersin."},
+      {pattern: /pengobatan|obat|terapi/i, response: "Pengobatan TBC: 6-8 bulan dengan obat seperti INH, Rifampisin, Pirazinamid. Harus lengkap!"},
+      {pattern: /pencegahan|cegah|vaksin|masker/i, response: "Pencegahan: vaksin BCG, gunakan masker, ventilasi ruangan, hindari kontak erat."},
+      {pattern: /diagnosis|tes|cek|rontgen/i, response: "Diagnosis: tes dahak, rontgen dada, tes darah (TB Gold), atau uji Mantoux."},
+      {pattern: /menular|penyebaran|kontak/i, response: "Ya, TBC menular melalui udara saat penderita batuk, bersin, atau berbicara."},
+      {pattern: /sembuh|kambuh|resisten/i, response: "TBC bisa sembuh jika diobati sampai selesai. Jika putus obat, bisa jadi TBC resisten (MDR)."},
+      {pattern: /hiv|aids/i, response: "Orang dengan HIV lebih rentan terkena TBC karena sistem imun lemah."},
+      {pattern: /halo|hai|hi|apa kabar/i, response: "Halo! Saya asisten kesehatan AI. Bagaimana saya bisa bantu Anda tentang TBC?"}
+    ];
+
+    function displayMessage(sender, message) {
+      const chatbox = document.getElementById("chatbox");
+      const msgDiv = document.createElement("div");
+      msgDiv.className = sender === "Anda" ? "message-bubble user-msg" : "message-bubble ai-msg";
+
+      if (sender === "AI") {
+        msgDiv.innerHTML = `<span class="ai-avatar">AI</span> ${DOMPurify.sanitize(message)}`;
+      } else {
+        msgDiv.textContent = message;
+      }
+
+      chatbox.appendChild(msgDiv);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    function sendChat() {
+      const input = document.getElementById("userInput");
+      const message = input.value.trim();
+      if (!message) return;
+
+      displayMessage("Anda", message);
+      input.value = "";
+
+      document.getElementById("typing").style.display = "block";
+
+      setTimeout(() => {
+        let response = "Maaf, saya tidak mengerti. Coba tanyakan tentang gejala, pengobatan, atau pencegahan TBC.";
+        for (let item of knowledgeBase) {
+          if (item.pattern.test(message)) {
+            response = item.response;
+            break;
+          }
+        }
+        displayMessage("AI", response);
+        document.getElementById("typing").style.display = "none";
+      }, 1500);
+    }
+
+    // Inisialisasi
+    document.addEventListener("DOMContentLoaded", () => {
+      if (localStorage.getItem("darkMode") === "enabled") {
+        document.body.classList.add("dark-mode");
+        document.getElementById("toggleDarkMode").textContent = "☀️";
+      }
+    });
+  </script>
+  <!-- Background Partikel 3D Interaktif -->
+  <canvas id="particles-bg" style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  "></canvas>
+  <script>
+    // === ANIMASI PARTIKEL 3D INTERAKTIF ===
+    (function () {
+      // Hanya aktif di desktop (non-mobile)
+      if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+        return; // Nonaktifkan di mobile
+      }
+
+      const canvas = document.getElementById('particles-bg');
+      const ctx = canvas.getContext('2d');
+      let animationFrameId;
+      let particles = [];
+      let mouseX = window.innerWidth / 2;
+      let mouseY = window.innerHeight / 2;
+      let isMouseActive = false;
+
+      // Atur ukuran canvas
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Lacak pergerakan mouse
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        isMouseActive = true;
+        setTimeout(() => isMouseActive = false, 1000);
+      });
+
+      // Kelas Partikel
+      class Particle {
+        constructor() {
+          this.reset();
+          this.z = Math.random() * 1000; // Kedalaman (efek 3D)
+          this.baseSize = Math.random() * 2 + 0.5;
+        }
+
+        reset() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.vx = (Math.random() - 0.5) * 0.5;
+          this.vy = (Math.random() - 0.5) * 0.5;
+          this.color = `rgba(14, 165, 233, ${Math.random() * 0.4 + 0.1})`;
+        }
+
+        update() {
+          // Gerakan dasar
+          this.x += this.vx;
+          this.y += this.vy;
+
+          // Efek tarikan mouse (hanya saat mouse aktif)
+          if (isMouseActive) {
+            const dx = this.x - mouseX;
+            const dy = this.y - mouseY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            if (distance < 150) {
+              const force = (150 - distance) / 150;
+              this.vx += (dx / distance) * force * 0.2;
+              this.vy += (dy / distance) * force * 0.2;
+            }
+          }
+
+          // Reset jika keluar layar
+          if (this.x < -50 || this.x > canvas.width + 50 || this.y < -50 || this.y > canvas.height + 50) {
+            this.reset();
+          }
+
+          // Update kedalaman (simulasi 3D)
+          this.z -= 0.5;
+          if (this.z <= 0) this.z = 1000;
+        }
+
+        draw() {
+          const scale = this.z / 1000;
+          const x2d = this.x;
+          const y2d = this.y;
+          const size = this.baseSize * scale;
+
+          ctx.beginPath();
+          ctx.arc(x2d, y2d, size, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.fill();
+        }
+      }
+
+      // Inisialisasi partikel
+      function initParticles() {
+        const count = Math.min(80, Math.floor(window.innerWidth * window.innerHeight / 10000));
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          particles.push(new Particle());
+        }
+      }
+
+      // Loop animasi
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Efek kedalaman: gambar partikel dari belakang ke depan
+        particles.sort((a, b) => a.z - b.z);
+
+        particles.forEach(p => {
+          p.update();
+          p.draw();
+        });
+
+        animationFrameId = requestAnimationFrame(animate);
+      }
+
+      // Mulai
+      initParticles();
+      animate();
+
+      // Bersihkan saat unmount (opsional)
+      window.addEventListener('beforeunload', () => {
+        cancelAnimationFrame(animationFrameId);
+      });
+    })();
+  </script>
+</body>
+
+</html>

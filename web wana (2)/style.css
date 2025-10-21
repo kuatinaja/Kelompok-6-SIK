@@ -1,0 +1,340 @@
+<style>
+  /* === VARIABEL WARNA & DESAIN GLOBAL === */
+  :root {
+    --bg-light: #f8fafc;
+    --bg-dark: #0f172a;
+    --text-light: #1e293b;
+    --text-dark: #f1f5f9;
+    --primary: #0ea5e9;       /* Biru cerah (kesehatan/teknologi) */
+    --primary-dark: #0284c7;
+    --accent: #38bdf8;
+    --card-bg: #ffffff;
+    --card-bg-dark: #1e293b;
+    --shadow-light: 0 12px 30px rgba(14, 165, 233, 0.25);
+    --shadow-dark: 0 12px 30px rgba(0, 0, 0, 0.5);
+    --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg-light);
+    color: var(--text-light);
+    line-height: 1.6;
+    transition: var(--transition);
+    min-height: 100vh;
+    perspective: 1000px; /* Aktifkan efek 3D di seluruh halaman */
+  }
+
+  body.dark-mode {
+    background: var(--bg-dark);
+    color: var(--text-dark);
+  }
+
+  /* === HEADER DENGAN GRADIEN & DEPTH === */
+  header {
+    background: linear-gradient(135deg, #0c4a6e, #0ea5e9);
+    color: white;
+    padding: 30px 0;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    position: relative;
+    transform-style: preserve-3d;
+    transform: translateZ(10px);
+    z-index: 10;
+  }
+
+  /* === NAVIGASI INTERAKTIF === */
+  nav {
+    background: var(--primary-dark);
+    padding: 12px 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 8px 16px;
+    margin: 0 8px;
+    border-radius: 20px;
+    transition: var(--transition);
+    display: inline-block;
+    background: transparent;
+  }
+
+  nav a:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-3px) translateZ(5px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  /* === KONTAINER UTAMA === */
+  .container {
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 0 20px;
+  }
+
+  /* === TAB KONTEN DENGAN EFEK 3D === */
+  .tab-content {
+    display: none;
+    padding: 30px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: var(--shadow-light);
+    transform-style: preserve-3d;
+    transition: var(--transition);
+    margin-top: 20px;
+    opacity: 0;
+    transform: translateZ(0) translateY(20px);
+  }
+
+  body.dark-mode .tab-content {
+    background: var(--card-bg-dark);
+    box-shadow: var(--shadow-dark);
+  }
+
+  .tab-content.active {
+    display: block;
+    opacity: 1;
+    transform: translateZ(30px) translateY(0);
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateZ(30px) translateY(0);
+    }
+  }
+
+  /* === TOMBOL DENGAN EFEK 3D === */
+  .btn {
+    background: linear-gradient(135deg, var(--accent), var(--primary));
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 6px 15px rgba(14, 165, 233, 0.4);
+    transform-style: preserve-3d;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn:hover {
+    transform: translateY(-6px) translateZ(15px);
+    box-shadow: 0 12px 25px rgba(14, 165, 233, 0.6);
+  }
+
+  .btn:active {
+    transform: translateY(0) translateZ(0);
+    box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+  }
+
+  /* === HERO SECTION === */
+  .hero {
+    text-align: center;
+    padding: 30px 0;
+  }
+
+  .hero img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 16px;
+    margin: 20px 0;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+    transition: var(--transition);
+    transform-style: preserve-3d;
+  }
+
+  .hero img:hover {
+    transform: scale(1.03) rotateX(2deg) rotateY(2deg) translateZ(10px);
+  }
+
+  /* === CHATBOX & PESAN === */
+  #chatbox {
+    height: 320px;
+    overflow-y: auto;
+    padding: 15px;
+    margin-bottom: 15px;
+    background: var(--bg-light);
+    border-radius: 18px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  body.dark-mode #chatbox {
+    background: #1a2233;
+  }
+
+  .message-bubble {
+    max-width: 80%;
+    padding: 12px 18px;
+    margin: 12px 0;
+    border-radius: 20px;
+    position: relative;
+    word-break: break-word;
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+  }
+
+  .user-msg {
+    margin-left: auto;
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    border-bottom-right-radius: 6px;
+    text-align: right;
+  }
+
+  .ai-msg {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border-bottom-left-radius: 6px;
+    color: var(--primary-dark);
+  }
+
+  body.dark-mode .ai-msg {
+    background: linear-gradient(135deg, #1e293b, #334155);
+    color: #bae6fd;
+  }
+
+  .ai-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #0284c7);
+    color: white;
+    font-weight: bold;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+
+  /* === TYPING INDICATOR === */
+  #typing {
+    display: none;
+    padding: 12px;
+    color: var(--primary);
+    font-style: italic;
+    text-align: left;
+    font-size: 15px;
+  }
+
+  .typing-dots::after {
+    content: '.';
+    animation: typingDots 1.8s infinite;
+  }
+
+  @keyframes typingDots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+  }
+
+  /* === IKON SECTION === */
+  .section-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+    display: block;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    transition: transform 0.4s ease;
+  }
+
+  .section-icon:hover {
+    transform: scale(1.1) rotate(5deg) translateZ(10px);
+  }
+
+  /* === TOGGLE MODE GELAP (3D BUTTON) === */
+  #toggleDarkMode {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 52px;
+    height: 52px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(10px);
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 100;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+    transition: var(--transition);
+    transform-style: preserve-3d;
+  }
+
+  #toggleDarkMode:hover {
+    transform: rotateY(15deg) translateZ(8px);
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  /* === FOOTER === */
+  footer {
+    text-align: center;
+    padding: 30px 20px;
+    background: linear-gradient(135deg, #0c4a6e, #0284c7);
+    color: white;
+    margin-top: 50px;
+    border-top-left-radius: 40px;
+    border-top-right-radius: 40px;
+    transform-style: preserve-3d;
+    transform: translateZ(10px);
+  }
+
+  /* === RESPONSIF === */
+  @media (max-width: 768px) {
+    nav a {
+      display: block;
+      margin: 6px 0;
+    }
+    .message-bubble {
+      max-width: 90%;
+    }
+    .hero img {
+      border-radius: 12px;
+    }
+    .btn {
+      width: 100%;
+      margin: 8px 0;
+    }
+  }
+/* Pastikan latar belakang tidak bentrok dengan partikel */
+body {
+  background: transparent !important; /* Biarkan canvas jadi latar */
+  position: relative;
+}
+
+/* Konten utama tetap terbaca dengan overlay halus */
+.container, header, nav, footer {
+  position: relative;
+  z-index: 10;
+}
+
+/* Overlay gelap transparan agar teks tetap kontras */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(248, 250, 252, 0.85); /* Untuk mode terang */
+  z-index: -1;
+  transition: background 0.4s;
+}
+
+body.dark-mode::before {
+  background: rgba(15, 23, 42, 0.88); /* Untuk mode gelap */
+}
+</style>
